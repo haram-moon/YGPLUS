@@ -5,8 +5,10 @@ on:
     branches: [ main ]
 
 jobs:
-  status-check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: echo "test"
+  validate:
+    uses: ./.github/workflows/Deploy Workflow.yaml
+    with:
+      testLevel: 'RunLocalTests'
+      target: 'PROD'
+      buildType: 'Validate'
+    secrets: inherit
