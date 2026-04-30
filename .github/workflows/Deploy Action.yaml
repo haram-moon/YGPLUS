@@ -36,20 +36,10 @@ on:
 
 # Run the job
 jobs:
- group1:
-   if: ${{ github.event.inputs.target == 'All' || github.event.inputs.target == 'GROUP1' }}
-   uses: ./.github/workflows/Deploy Workflow.yaml
-   with:
-     testLevel: ${{ github.event.inputs.testLevel }}
-     target: 'GROUP1'
-     buildType: ${{ github.event.inputs.buildType }}
-   secrets: inherit
-
- group2:
-   if: ${{ github.event.inputs.target == 'All' || github.event.inputs.target == 'GROUP2' }}
-   uses: ./.github/workflows/Deploy Workflow.yaml
-   with:
-     testLevel: ${{ github.event.inputs.testLevel }}
-     target: 'GROUP2'
-     buildType: ${{ github.event.inputs.buildType }}
-   secrets: inherit
+  deploy:
+    uses: ./.github/workflows/Deploy Workflow.yaml
+    with:
+      testLevel: ${{ github.event.inputs.testLevel }}
+      target: ${{ github.event.inputs.target }}
+      buildType: ${{ github.event.inputs.buildType }}
+    secrets: inherit
