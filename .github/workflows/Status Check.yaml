@@ -1,0 +1,14 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    uses: ./.github/workflows/Deploy Workflow.yaml
+    with:
+      testLevel: 'RunLocalTests'
+      target: 'PROD'
+      buildType: 'Validate'
+    secrets: inherit

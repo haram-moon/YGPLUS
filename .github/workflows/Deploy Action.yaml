@@ -1,0 +1,45 @@
+# This is a basic Salesforce CI workflow job
+name: Deploy Action
+
+# Controls when the workflow will run
+on:
+  # manual run only
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+    #inputs for the manual run
+    inputs:
+      testLevel:
+        description: 'Test Run'
+        required: true
+        default: 'RunLocalTests'
+        type: choice
+        options:
+          - RunLocalTests
+          - NoTestRun
+      target:
+        description: 'Target'
+        required: true
+        default: 'PROD'
+        type: choice
+        options:
+          - PROD
+          - SIT-UAT
+      buildType:
+        description: 'Build Type'
+        required: true
+        default: 'Validate'
+        type: choice
+        options:
+          - Validate
+          - Deploy
+
+# Run the job
+jobs:
+  deploy:
+    uses: ./.github/workflows/Deploy Workflow.yaml
+    with:
+      testLevel: ${{ github.event.inputs.testLevel }}
+      target: ${{ github.event.inputs.target }}
+      buildType: ${{ github.event.inputs.buildType }}
+    secrets: inherit
