@@ -1,0 +1,64 @@
+# This is a basic Salesforce CI workflow job
+name: Deploy Workflow
+
+# Controls when the workflow will run
+on:
+  workflow_call:
+    inputs:
+      testLevel:
+        required: true
+        type: string
+      target:
+        required: true
+        type: string
+      buildType:
+        required: true
+        type: string
+
+# Run the job
+jobs:
+  # This workflow contains a single job called "build"
+  build:
+    # The type of runner that the job will run on
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        org: ${{ fromJSON(vars[inputs.target]) }}
+    container:
+      image: salesforce/cli:latest-full
+    # Steps represent a sequence of tasks that will be executed as part of the job
+    steps:
+      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+      - uses: actions/checkout@v3
+
+      # read build type and set code
+      - name: Read build type and set build type code
+        id: buildTypeCode
+        run: |
+          if [ "${{ inputs.buildType }}" = "Validate" ]; then
+            echo "buildcode=validate" >> $GITHUB_OUTPUT
+          elif [ "${{ inputs.buildType }}" = "Deploy" ]; then
+            echo "buildcode=start" >> $GITHUB_OUTPUT
+          fi
+
+      # place to see the job configuration
+      - name: Print Job Configuration
+        run: |
+          sf -v
+          echo Branch Name: ${GITHUB_REF##*/}
+          echo Target Org: ${{ matrix.org }}
+          echo Build Type: ${{ inputs.buildType }}
+          echo Test Level: ${{ inputs.testLevel }}
+
+      # Authentication URL of Target Org
+      - name: Write the sfdxauthurl into a file
+        # Secret name should only have captial letters and also should be same as the git workflow Target Org name (Correct: MYORG, Wrong: MyOrg).
+        run: echo ${{ secrets[matrix.org] }} > sfdxauthurl.txt
+      
+      # Authenticate to Target Org
+      - name: Authenticate to Target Org
+        run: sf org login sfdx-url -f sfdxauthurl.txt -a targetOrg -s
+
+      # run the build
+      - name: ${{ inputs.buildType }} source code
+        run: 'sf project deploy ${{ steps.buildTypeCode.outputs.buildcode }} -d force-app/main/default -l ${{ inputs.testLevel }} -w 100 -o targetOrg'
